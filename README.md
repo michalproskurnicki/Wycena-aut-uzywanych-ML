@@ -5,7 +5,8 @@ Zaawansowany projekt uczenia maszynowego dedykowany automatycznej wycenie samoch
 ---
 
 ## 📊 Wyniki i porównanie modeli:
-[podsumowanie_wynikow_walidacji_bmw.docx](https://github.com/user-attachments/files/36451864/podsumowanie_wynikow_walidacji_bmw.docx)
+
+<img width="695" height="689" alt="image" src="https://github.com/user-attachments/assets/068d32e4-3066-45b4-a145-0a8961e9d347" />
 
 
 
