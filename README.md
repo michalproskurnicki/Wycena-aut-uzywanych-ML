@@ -4,6 +4,9 @@ Zaawansowany projekt uczenia maszynowego dedykowany automatycznej wycenie samoch
 
 
 
+
+
+
 ## 📊 Eksploracyjna Analiza Danych (EDA) i Charakterystyka Rynku
 
 <img width="4800" height="1500" alt="rozklad_zmiennych_bmw" src="https://github.com/user-attachments/assets/431008bc-d9b3-40a7-ac74-f223c26f8e2a" />
@@ -15,6 +18,10 @@ Zaawansowany projekt uczenia maszynowego dedykowany automatycznej wycenie samoch
 * **Struktura cenowa (Mediana: 189 000 PLN):** Największe zagęszczenie ofert występuje w przedziale **90 000 – 280 000 PLN**, natomiast długi prawy ogon rozciąga się aż do **800 000 – 1 000 000 PLN** (topowe konfiguracje serii M, X5/X6/X7 oraz Serii 7/8).
 * **Dominacja aut salonowych i poleasingowych (Mediana wieku: 3 lata, przebiegu: 51 810 km):** Wyraźny pik przy przebiegu bliskim **0 km** (ponad 1 000 ogłoszeń) oraz wieku **0–1 lat** odzwierciedla duży udział aut nowych i demonstracyjnych z sieci dealerskiej. Drugi zauważalny szczyt w okolicach **3–4 lat** odpowiada standardowemu cyklowi wymiany pojazdów poleasingowych.
 * **Nisza pojazdów klasycznych:** Pojedyncze ogłoszenia aut w wieku powyżej **15–20 lat** (sięgające nawet 40 lat), które utrzymują cenę powyżej 90 000 PLN, reprezentują segment egzemplarzy zabytkowych i kolekcjonerskich.
+
+
+
+
 
 
 
@@ -40,6 +47,9 @@ Zaawansowany projekt uczenia maszynowego dedykowany automatycznej wycenie samoch
 
 
 
+
+
+
 ---
 ## 🛠️ Architektura i Zaawansowane Techniki
 
@@ -59,6 +69,18 @@ Zaawansowany projekt uczenia maszynowego dedykowany automatycznej wycenie samoch
   * Kontrola złożoności drzewa i regularyzacja parametrów modelu (`depth=6`, `learning_rate=0.03`, `l2_leaf_reg=7.0`, `subsample=0.8`), co pozwoliło uzyskać wysoką zdolność generalizacji na danych walidacyjnych.
  
 
+
+
+
+* **Selekcja modelu docelowego (CatBoost Regressor):** Po etapie porównawczym trzech rodzin algorytmów (*CatBoost*, *LightGBM*, *Random Forest*) dalsza pogłębiona diagnostyka — obejmująca rozkład błędów procentowych, analizę reszt (heteroskedastyczność) oraz wyjaśnialność predykcji metodą **SHAP** — została przeprowadzona wyłącznie dla modelu **CatBoost Regressor**. Algorytm ten uzyskał najlepsze wyniki walidacyjne we wszystkich kluczowych metrykach (**Val MAPE: 9.72%**, **Val MAE: 20 293.19 zł**, **Val R²: 0.9275**) oraz najniższy przyrost błędu między zbiorem treningowym a walidacyjnym.
+
+
+
+---
+
+## 🏆 Pogłębiona Diagnostyka Modelu Docelowego (CatBoost Regressor)
+
+> Ze względu na uzyskanie najlepszych wyników walidacyjnych oraz najwyższej stabilności w teście 5-Fold CV, poniższa analiza błędów oraz interpretowalności (**SHAP**) dotyczy wyłącznie zwycięskiego modelu **CatBoost Regressor**.
 
     
 ### 🎯 Rozkład błędów predykcji (Walidacja Out-of-Fold)
@@ -104,6 +126,8 @@ Aby ocenić praktyczną użyteczność modelu z perspektywy biznesowej, przeanal
   * **Amortyzacja i zużycie:** Rosnący wiek oraz przebieg (czerwone punkty po lewej stronie) jednoznacznie obniżają wycenę, podczas gdy auta młode i z niskim przebiegiem (niebieskie punkty po prawej) zyskują wyraźną premię cenową.
 * **Walidacja autorskiej inżynierii cech:** Zaprojektowane zmienne domenowe — w tym wysilenie jednostki (**`Moc_Z_Pojemnosci`**), relatywna moc w ramach serii (**`Stosunek_Mocy_Do_Serii`**) oraz flagi binarne (**`Is_M_Power`**, **`Is_xDrive`**) — wykazują wyraźną separację punktów po obu stronach osi zerowej. Potwierdza to, że model poprawnie wycenia rynkową dopłatę za napęd na cztery koła xDrive oraz wersje M / M-Power.
 * **Znaczenie zmiennych kategorycznych:** Cechy opisowe (widoczne na wykresie w kolorze szarym, m.in. **`Generacja`**, **`Seria_Main`**, **`Kraj pochodzenia`**, **`Stan`**) mają szeroki rozrzut wartości SHAP, co potwierdza skuteczność natywnej obsługi zmiennych kategorycznych przez algorytm CatBoost.
+
+* 
 
 
 
