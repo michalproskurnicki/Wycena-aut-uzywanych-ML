@@ -72,9 +72,6 @@ Zaawansowany projekt uczenia maszynowego dedykowany automatycznej wycenie samoch
 
 
 
-* **Selekcja modelu docelowego (CatBoost Regressor):** Po etapie porównawczym trzech rodzin algorytmów (*CatBoost*, *LightGBM*, *Random Forest*) dalsza pogłębiona diagnostyka — obejmująca rozkład błędów procentowych, analizę reszt (heteroskedastyczność) oraz wyjaśnialność predykcji metodą **SHAP** — została przeprowadzona wyłącznie dla modelu **CatBoost Regressor**. Algorytm ten uzyskał najlepsze wyniki walidacyjne we wszystkich kluczowych metrykach (**Val MAPE: 9.72%**, **Val MAE: 20 293.19 zł**, **Val R²: 0.9275**) oraz najniższy przyrost błędu między zbiorem treningowym a walidacyjnym.
-
-
 
 ---
 
@@ -127,7 +124,19 @@ Aby ocenić praktyczną użyteczność modelu z perspektywy biznesowej, przeanal
 * **Walidacja autorskiej inżynierii cech:** Zaprojektowane zmienne domenowe — w tym wysilenie jednostki (**`Moc_Z_Pojemnosci`**), relatywna moc w ramach serii (**`Stosunek_Mocy_Do_Serii`**) oraz flagi binarne (**`Is_M_Power`**, **`Is_xDrive`**) — wykazują wyraźną separację punktów po obu stronach osi zerowej. Potwierdza to, że model poprawnie wycenia rynkową dopłatę za napęd na cztery koła xDrive oraz wersje M / M-Power.
 * **Znaczenie zmiennych kategorycznych:** Cechy opisowe (widoczne na wykresie w kolorze szarym, m.in. **`Generacja`**, **`Seria_Main`**, **`Kraj pochodzenia`**, **`Stan`**) mają szeroki rozrzut wartości SHAP, co potwierdza skuteczność natywnej obsługi zmiennych kategorycznych przez algorytm CatBoost.
 
-* 
+
+## ⚠️ Ograniczenia Modelu i Danych (Limitations & Future Work)
+
+Mimo wysokiej skuteczności modelu w walidacji krzyżowej (**R² = 0.9275**, **MAPE = 9.72%**), jego praktyczne zastosowanie wiąże się z kilkoma ograniczeniami wynikającymi ze struktury danych ogłoszeniowych:
+
+* **Brak pełnej specyfikacji wyposażenia (potrzeba integracji z dekoderem VIN):** Model bazuje wyłącznie na ustrukturyzowanych parametrach technicznych dostępnych w tabeli ogłoszenia. W segmencie premium (zwłaszcza powyżej 350 000 PLN) indywidualna konfiguracja — np. pakiety *BMW Individual*, zawieszenie adaptacyjne, hamulce węglowo-ceramiczne czy systemy nagłośnienia hi-end — potrafi podnieść wartość pojazdu o kilkadziesiąt tysięcy złotych przy identycznym roczniku, mocy i przebiegu. Wzbogacenie zbioru o dane z dekodera VIN znacząco zredukowałoby błędy w górnym przedziale cenowym.
+* **Pominięcie treści opisu i modyfikacji pojazdu (potencjał dla NLP):** W obecnej wersji nie analizowano nieustrukturyzowanego opisu tekstowego ogłoszenia. Zastosowanie przetwarzania języka naturalnego (NLP / ekstrakcji słów kluczowych) pozwoliłoby uwzględnić zarówno dodatkowe pakiety wyposażenia, jak i przeprowadzone modyfikacje mechaniczne lub wizualne (np. chiptuning, sportowe układy wydechowe, pakiety aerodynamiczne), które silnie różnicują wycenę rynkową.
+* **Brak historii szkodowości oraz liczby właścicieli:** Zbiór nie zawiera zweryfikowanych informacji o bezwypadkowości pojazdu, historii serwisowej (ASO) ani liczbie dotychczasowych właścicieli (dane z raportów historii pojazdu), które na rynku wtórnym bezpośrednio przekładają się na poziom ceny i czas sprzedaży.
+* **Ceny ofertowe zamiast transakcyjnych:** Dane pozyskane z serwisu ogłoszeniowego odzwierciedlają ceny wywoławcze sprzedających, które zazwyczaj zawierają kilkukilkuprocentowy bufor negocjacyjny względem realnych kwot transakcyjnych.
+
+AUTOR: 
+Michał Proskurnicki, student 3 roku informatyki i ekonometrii UEP.
+
 
 
 
