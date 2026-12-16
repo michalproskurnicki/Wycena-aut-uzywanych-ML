@@ -1,17 +1,13 @@
-# 🚗 BMW Used Car Valuation & Price Prediction (CatBoost & Isolation Forest)
+# 🚗 BMW Used Car Valuation & Price Prediction 
 
-Zaawansowany projekt uczenia maszynowego dedykowany automatycznej wycenie samochodów marki BMW na podstawie danych rynkowych z serwisu Otomoto. Model analizuje cechy techniczne i eksploatacyjne pojazdów, oceniając, czy cena ogłoszeniowa stanowi okazję rynkową, czy wartość zawyżoną. Dane zostały zebrane autorskim scraperem z serwisu otomoto.
+Zaawansowany projekt uczenia maszynowego dedykowany automatycznej wycenie samochodów marki BMW na podstawie danych rynkowych z serwisu Otomoto. Model analizuje cechy techniczne i eksploatacyjne pojazdów, oceniając, czy cena ogłoszeniowa stanowi okazję rynkową, czy wartość zawyżoną. Dane zostały zebrane autorskim scraperem z serwisu otomoto.W projekcie zastosowałem porównanie trzech modeli:catboost,lightGBM oraz randomforest. Każdy z modeli operuje na cenach od 90 tysięcy do Miliona złotych. 
 
 ---
 
-## 📊 Wyniki i Skuteczność Modelu
+## 📊 Wyniki i porównanie modeli:
+[podsumowanie_wynikow_walidacji_bmw.docx](https://github.com/user-attachments/files/36451864/podsumowanie_wynikow_walidacji_bmw.docx)
 
-Model **CatBoost Regressor** wytrenowany na zalogarytmowanych cenach osiągnął następujące wyniki na zbiorze testowym:
 
-* **R² Score:** `0.92` (model objaśnia 92% wariancji cen samochodów)
-* **MAPE:** `9.4%` (średni błąd względny predykcji wynosi poniżej 10%)
-
-> **Uwaga metodologiczna:** Ze względu na szeroki zakres cenowy w zbiorze (dane obejmują auta o wartości od 90 000 PLN do 500 000 PLN), główną metryką ewaluacyjną jest błąd względny (MAPE) oraz współczynnik $R^2$.
 
 ---
 
