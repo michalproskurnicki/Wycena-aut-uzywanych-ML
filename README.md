@@ -61,6 +61,21 @@ Aby ocenić praktyczną użyteczność modelu z perspektywy biznesowej, przeanal
 
 
 
+### 🔍 Wyjaśnialność modelu (SHAP Summary Plot)
+
+<img width="2337" height="2813" alt="shap_summary_catboost" src="https://github.com/user-attachments/assets/b56d058c-e012-4c0e-b414-9fe747d4be27" />
+
+
+**Wnioski biznesowe i interpretacja działania modelu (CatBoost):**
+
+* **Główne determinanty wartości pojazdu:** Największy wpływ na wycenę mają parametry układu napędowego (**`Pojemność`**, **`Moc`**), czynniki wieku i cyklu życia modelu (**`Wiek`**, **`Rocznik`**, **`Generacja`**), główna seria modelowa (**`Seria_Main`**) oraz **`Przebieg`**.
+* **Zgodność kierunkowa z logiką rynkową:**
+  * **Silnik i osiągi:** Wysoka pojemność i moc (czerwone punkty po prawej stronie osi) generują najsilniejszy dodatni wpływ na cenę (efekt topowych jednostek R6/V8 oraz wersji wysokoprężnych i benzynowych o dużej mocy).
+  * **Amortyzacja i zużycie:** Rosnący wiek oraz przebieg (czerwone punkty po lewej stronie) jednoznacznie obniżają wycenę, podczas gdy auta młode i z niskim przebiegiem (niebieskie punkty po prawej) zyskują wyraźną premię cenową.
+* **Walidacja autorskiej inżynierii cech:** Zaprojektowane zmienne domenowe — w tym wysilenie jednostki (**`Moc_Z_Pojemnosci`**), relatywna moc w ramach serii (**`Stosunek_Mocy_Do_Serii`**) oraz flagi binarne (**`Is_M_Power`**, **`Is_xDrive`**) — wykazują wyraźną separację punktów po obu stronach osi zerowej. Potwierdza to, że model poprawnie wycenia rynkową dopłatę za napęd na cztery koła xDrive oraz wersje M / M-Power.
+* **Znaczenie zmiennych kategorycznych:** Cechy opisowe (widoczne na wykresie w kolorze szarym, m.in. **`Generacja`**, **`Seria_Main`**, **`Kraj pochodzenia`**, **`Stan`**) mają szeroki rozrzut wartości SHAP, co potwierdza skuteczność natywnej obsługi zmiennych kategorycznych przez algorytm CatBoost.
+
+
 
 
 
