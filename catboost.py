@@ -6,9 +6,7 @@ from sklearn.model_selection import KFold
 from sklearn.metrics import mean_absolute_percentage_error, mean_squared_error, mean_absolute_error, r2_score
 from sklearn.ensemble import IsolationForest
 
-# ==============================================================================
-# 1. WCZYTANIE I WSTĘPNE CZYSZCZENIE DANYCH
-# ==============================================================================
+#wczytanie oraz filtrowanie danych
 file_path = 'C:/Users/PC/Desktop/bmw/dane_finalne.xlsx'  
 df = pd.read_excel(file_path, dtype=str)
 df.columns = df.columns.str.strip()
@@ -31,9 +29,7 @@ df = df[(df['Przebieg'] > 1000) | ((df['Przebieg'] <= 1000) & mask_nowe)]
 identyfikatory_auta = ['Cena', 'Moc', 'Pojemność', 'Rocznik', 'Przebieg', 'Seria/Model']
 df = df.drop_duplicates(subset=identyfikatory_auta).reset_index(drop=True)
 
-# ==============================================================================
-# 2. INŻYNIERIA CECH BEZWZGLĘDNYCH
-# ==============================================================================
+#iżynieria cech
 AKTUALNY_ROK = 2026
 df['Wiek'] = AKTUALNY_ROK - df['Rocznik']
 df['Przebieg_Roczny'] = df['Przebieg'] / (df['Wiek'] + 0.5)
@@ -81,7 +77,7 @@ kf = KFold(n_splits=5, shuffle=True, random_state=42)
 features_for_anomaly = ['Wiek', 'Moc', 'Pojemność', 'Przebieg', 'Przebieg_Roczny', 'Moc_Z_Pojemnosci']
 
 metrics = {'Train_MAPE': [], 'Val_MAPE': [], 'Train_R2': [], 'Val_R2': [], 'Val_MAE': [], 'Val_RMSE': []}
-
+#uczenie modelu
 print("==================================================")
 print("  URUCHAMIAM WALIDACJĘ KRZYŻOWĄ: CATBOOST REGRESSOR")
 print("==================================================")
@@ -115,20 +111,20 @@ for fold, (train_idx, val_idx) in enumerate(kf.split(X, y_log), 1):
     y_tr_log_clean = y_tr_log[final_tr_mask]
     y_tr_real_clean = y_tr_real[final_tr_mask]
 
-# Inicjalizacja modelu z optymalną regularyzacją anty-overfittingową
+
     cb = CatBoostRegressor(
-        iterations=1500,           # Stabilna liczba drzew
-        depth=6,                   # Bezpieczniejsza głębokość drzewa (zapobiega zapamiętywaniu)
-        learning_rate=0.03,        # Wolne, precyzyjne dopasowywanie
-        l2_leaf_reg=7.0,           # Podwyższona kara L2 w liściach
-        random_strength=1.0,       # Wyższa losowość przy wybieraniu punktów podziału
-        subsample=0.8,             # Każde drzewo widzi 80% losowych wierszy z treningu
+        iterations=1500,          
+        depth=6,                  
+        learning_rate=0.03,        
+        l2_leaf_reg=7.0,           
+        random_strength=1.0,       
+        subsample=0.8,             
         cat_features=cat_features,
         logging_level='Silent',
         random_seed=42
     )
 
-    # Czyste dopasowanie WYŁĄCZNIE na zbiorze treningowym fałdy (brak Data Leakage)
+  
     cb.fit(
         X_tr_clean,
         y_tr_log_clean
@@ -146,6 +142,7 @@ for fold, (train_idx, val_idx) in enumerate(kf.split(X, y_log), 1):
 
     print(f"Fałda {fold}/5 | Train MAPE: {metrics['Train_MAPE'][-1]:.2%} | Val MAPE: {metrics['Val_MAPE'][-1]:.2%} | Val R2: {metrics['Val_R2'][-1]:.4f}")
 
+#podsumowanie
 print("\n--- PODSUMOWANIE CATBOOST ---")
 print(f"Średni Train MAPE: {np.mean(metrics['Train_MAPE']):.2%}")
 print(f"Średni Val MAPE:   {np.mean(metrics['Val_MAPE']):.2%}")
