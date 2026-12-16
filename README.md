@@ -11,15 +11,23 @@ Zaawansowany projekt uczenia maszynowego dedykowany automatycznej wycenie samoch
 
 
 ---
-
 ## 🛠️ Architektura i Zaawansowane Techniki
 
-* **Feature Engineering:** Tworzenie wskaźników domenowych (`Przebieg_Roczny`, `Moc_Z_Pojemnosci`), kategoryzacja linii modelowych (`Seria_Main`) oraz automatyczna detekcja wersji sportowych (`Is_M_Power`).
-* **Detekcja Anomalii (Isolation Forest):** Wykorzystanie modelu nienadzorowanego do automatycznego wykrywania i flagowania nietypowych profili pojazdów (`Is_Anomaly`).
-* **Transformacja Zmiennej Celu:** Zastosowanie logarytmu naturalnego $log(y)$ w celu ustabilizowania wariancji cen i lepszego dopasowania modelu.
-* **Weryfikacja Wycieku Danych:** Rygorystyczny podział próby oraz automatyczna kontrola braku obecności próbek testowych w zbiorze treningowym.
+* **Czyszczenie danych i filtracja domeny:**
+  * Ekstrakcja czystych wartości numerycznych za pomocą wyrażeń regularnych (`clean_hard`) oraz usunięcie duplikatów na podstawie 6 kluczowych atrybutów pojazdu (`Cena`, `Moc`, `Pojemność`, `Rocznik`, `Przebieg`, `Seria/Model`).
+  * Zawężenie zbioru do segmentu aut klasy premium (**90 000 – 1 000 000 PLN**) oraz odfiltrowanie anomalii rynkowych (np. aut o mocy $\le 50\text{ KM}$ lub z przebiegiem $\le 1000\text{ km}$, które nie są oznaczone jako nowe).
 
----
+* **Inżynieria cech (Feature Engineering):**
+  * **Cechy bezwzględne i domenowe:** Wyznaczenie wieku pojazdu (`Wiek`), średniego rocznego zużycia (`Przebieg_Roczny`), wysilenia jednostki napędowej (`Moc_Z_Pojemnosci`), a także ekstrakcja głównej serii modelowej (`Seria_Main`) i flag binarnych (`Is_M_Power`, `Is_xDrive`, `Is_Electric_Hybrid`) przy użyciu wyrażeń regularnych (`regex`).
+  * **Cechy relatywne obliczane wewnątrz walidacji (bez wycieku danych):** Wyznaczenie odchylenia przebiegu względem średniej dla danego rocznika (`Odchylenie_Przebiegu`) oraz stosunku mocy silnika do średniej w danej serii (`Stosunek_Mocy_Do_Serii`). Statystyki agregujące wyliczane są wyłącznie na zbiorze treningowym w ramach każdej fałdy, co całkowicie eliminuje zjawisko *data leakage*.
+
+* **Transformacja zmiennej celu (`Log-Target`):**
+  * Trenowanie modeli na zlogarytmowanej cenie pojazdu (`np.log(Cena)`), co stabilizuje wariancję przy dużej rozpiętości cenowej (od 90 tys. do 1 mln PLN) i poprawia dopasowanie do rozkładu prawostronnie skośnego, a następnie odwrócenie transformacji (`np.exp()`) przed wyliczeniem finalnych metryk w PLN.
+
+* **Walidacja i zapobieganie przeuczeniu (Overfitting):**
+  * Zastosowanie **5-krotnej walidacji krzyżowej (`5-Fold Cross-Validation`)** z tasowaniem (`shuffle=True`) oraz natywną obsługą 9 zmiennych kategorycznych w modelu **CatBoost Regressor** (bez konieczności stosowania *One-Hot Encodingu*).
+  * Kontrola złożoności drzewa i regularyzacja parametrów modelu (`depth=6`, `learning_rate=0.03`, `l2_leaf_reg=7.0`, `subsample=0.8`), co pozwoliło uzyskać wysoką zdolność generalizacji na danych walidacyjnych.
+
 
 ## 💻 Stack Technologiczny
 
