@@ -28,6 +28,9 @@ Zaawansowany projekt uczenia maszynowego dedykowany automatycznej wycenie samoch
   * Zastosowanie **5-krotnej walidacji krzyżowej (`5-Fold Cross-Validation`)** z tasowaniem (`shuffle=True`) oraz natywną obsługą 9 zmiennych kategorycznych w modelu **CatBoost Regressor** (bez konieczności stosowania *One-Hot Encodingu*).
   * Kontrola złożoności drzewa i regularyzacja parametrów modelu (`depth=6`, `learning_rate=0.03`, `l2_leaf_reg=7.0`, `subsample=0.8`), co pozwoliło uzyskać wysoką zdolność generalizacji na danych walidacyjnych.
  
+
+
+    
 ### 🎯 Rozkład błędów predykcji (Walidacja Out-of-Fold)
 
 Aby ocenić praktyczną użyteczność modelu z perspektywy biznesowej, przeanalizowano rozkład względnych błędów predykcji na wszystkich danych walidacyjnych z 5-krotnej walidacji krzyżowej (*Out-of-Fold* — każda wycena pochodzi z modelu, który nie widział danego ogłoszenia podczas treningu):
@@ -42,6 +45,20 @@ Aby ocenić praktyczną użyteczność modelu z perspektywy biznesowej, przeanal
 **Wnioski analityczne:**
 * **Gotowość do automatyzacji wyceny:** Dla **82.25%** ogłoszeń błąd predykcji nie przekracza **15%**, a dla niemal dwóch trzecich rynku (**65.91%**) wynosi poniżej **10%**. W praktyce biznesowej (np. w firmie leasingowej lub sieci komisów) pozwala to na zautomatyzowanie wstępnej wyceny większości pojazdów bez konieczności ręcznej weryfikacji przez rzeczoznawcę.
 * **Identyfikacja przypadków wymagających ręcznej oceny:** Jedynie **3.45%** ofert generuje błąd powyżej **30%**. Są to głównie egzemplarze kolekcjonerskie, limitowane edycje lub pojazdy z unikalnym wyposażeniem indywidualnym (np. *BMW Individual*, pakiety karbonowe), których wartość wykracza poza standardowe parametry techniczne dostępne w ogłoszeniu.
+
+
+### 📉 Diagnostyka reszt i analiza heteroskedastyczności
+
+<img width="3000" height="1800" alt="wykres_reszt_heteroskedastycznosc" src="https://github.com/user-attachments/assets/8fd72c77-ab2d-4e8c-ac46-420b419f003a" />
+
+
+**Wnioski analityczne z wykresu reszt (`Cena rzeczywista - Cena przewidywana`):**
+
+* **Brak obciążenia systematycznego (Unbiasedness):** Chmura punktów układa się symetrycznie po obu stronach linii zerowej (`y = 0`) w całym badanym przedziale cenowym. Oznacza to, że model nie ma tendencji do systematycznego zawyżania ani zaniżania wartości pojazdów.
+* **Obecność heteroskedastyczności (kształt lejka):** Wariancja błędów predykcji nie jest stała w całym zakresie cen. Dla aut z najliczniejszego przedziału (**90 000 – 250 000 PLN**) błędy są mocno skoncentrowane blisko zera (odchylenia mieszczą się zazwyczaj w granicach **±25–30 tys. PLN**). Powyżej **350 000 – 400 000 PLN** rozrzut reszt wyraźnie się rozszerza.
+* **Przyczyna rynkowa i biznesowa:** Rosnący rozrzut błędów w górnym segmencie wynika z dwóch czynników: mniejszej gęstości ogłoszeń powyżej 400 tys. PLN oraz ogromnego wpływu indywidualnej konfiguracji wyposażenia (np. pakiety *BMW Individual*, hamulce węglowo-ceramiczne, zawieszenie adaptacyjne czy wersje limitowane), które mogą podnieść cenę auta o ponad 100 tys. PLN przy identycznych parametrach bazowych (rocznik, moc, przebieg).
+* **Potwierdzenie zasadności transformacji `Log-Target`:** Zaobserwowana heteroskedastyczność w wartościach bezwzględnych (PLN) stanowi bezpośrednie uzasadnienie statystyczne dla trenowania modelu na zlogarytmowanej cenie (`np.log(Cena)`), co pozwala utrzymać stabilny błąd procentowy (MAPE) niezależnie od półki cenowej samochodu.
+
 
 
 
