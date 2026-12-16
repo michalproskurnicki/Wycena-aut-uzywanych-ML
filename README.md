@@ -1,12 +1,42 @@
 # 🚗 BMW Used Car Valuation & Price Prediction 
 
-Zaawansowany projekt uczenia maszynowego dedykowany automatycznej wycenie samochodów marki BMW na podstawie danych rynkowych z serwisu Otomoto. Model analizuje cechy techniczne i eksploatacyjne pojazdów, oceniając, czy cena ogłoszeniowa stanowi okazję rynkową, czy wartość zawyżoną. Dane zostały zebrane autorskim scraperem z serwisu otomoto.W projekcie zastosowałem porównanie trzech modeli:catboost,lightGBM oraz randomforest. Każdy z modeli operuje na cenach od 90 tysięcy do Miliona złotych. 
+Zaawansowany projekt uczenia maszynowego dedykowany automatycznej wycenie samochodów marki BMW na podstawie danych rynkowych z serwisu Otomoto. Model analizuje cechy techniczne i eksploatacyjne pojazdów, oceniając, czy cena ogłoszeniowa stanowi okazję rynkową, czy wartość zawyżoną. Dane zostały zebrane autorskim scraperem z serwisu otomoto.W projekcie zastosowałem porównanie trzech modeli:catboost,lightGBM oraz randomforest. Każdy z modeli operuje na cenach od 90 tysięcy do miliona złotych. 
+
+
+
+## 📊 Eksploracyjna Analiza Danych (EDA) i Charakterystyka Rynku
+
+<img width="4800" height="1500" alt="rozklad_zmiennych_bmw" src="https://github.com/user-attachments/assets/431008bc-d9b3-40a7-ac74-f223c26f8e2a" />
+
+
+**Kluczowe obserwacje z analizy struktury zbioru (segment 90 000 – 1 000 000 PLN):**
+
+* **Silna prawostronna skośność rozkładów:** Wszystkie trzy kluczowe zmienne ciągłe (**Cena**, **Przebieg**, **Wiek**) wykazują wyraźną skośność prawostronną. Z tego powodu jako główną miarę tendencji centralnej przyjęto **medianę** (odporną na wartości skrajne), a przed trenowaniem modeli zastosowano transformację logarytmiczną zmiennej celu (`log(Cena)`).
+* **Struktura cenowa (Mediana: 189 000 PLN):** Największe zagęszczenie ofert występuje w przedziale **90 000 – 280 000 PLN**, natomiast długi prawy ogon rozciąga się aż do **800 000 – 1 000 000 PLN** (topowe konfiguracje serii M, X5/X6/X7 oraz Serii 7/8).
+* **Dominacja aut salonowych i poleasingowych (Mediana wieku: 3 lata, przebiegu: 51 810 km):** Wyraźny pik przy przebiegu bliskim **0 km** (ponad 1 000 ogłoszeń) oraz wieku **0–1 lat** odzwierciedla duży udział aut nowych i demonstracyjnych z sieci dealerskiej. Drugi zauważalny szczyt w okolicach **3–4 lat** odpowiada standardowemu cyklowi wymiany pojazdów poleasingowych.
+* **Nisza pojazdów klasycznych:** Pojedyncze ogłoszenia aut w wieku powyżej **15–20 lat** (sięgające nawet 40 lat), które utrzymują cenę powyżej 90 000 PLN, reprezentują segment egzemplarzy zabytkowych i kolekcjonerskich.
+
+
+
+
+
+### 📈 Analiza rynkowa: krzywa utraty wartości i struktura sprzedawców
+
+<img width="4800" height="1800" alt="analiza_biznesowa_bmw" src="https://github.com/user-attachments/assets/8042969a-3abc-4a30-94bd-58ad4611c2c9" />
+
+
+**Wnioski biznesowe i rynkowe:**
+
+* **Największa utrata wartości w pierwszych 2 latach:** Najbardziej gwałtowny spadek ceny następuje tuż po opuszczeniu salonu — mediana ceny aut nowych spada z ok. **335 000 PLN** (wersje standardowe) oraz **370 000 PLN** (wersje M / M-Power) do poziomu ok. **193 000 – 210 000 PLN** w 2. roku eksploatacji (utrata ok. 37–48% wartości). Po 4. roku życia krzywa amortyzacji wyraźnie się wypłaszcza.
+* **Ochrona wartości w starszych wersjach M / M-Power:** Od 8. roku eksploatacji wzwyż warianty sportowe wyraźnie wolniej tracą na wartości niż modele bazowe. Podczas gdy standardowe BMW tanieją stopniowo do ok. **98 000 PLN** w wieku 12 lat, wersje **M / M-Power** utrzymują stabilny poziom **118 000 – 126 000 PLN** z lekką tendencją wzrostową po 10. roku (efekt popytu entuzjastów na limitowane i mocne jednostki). *(Przejściowe przecięcie krzywych w 2.–3. roku wynika ze struktury próby — w grupie standardowej dominują wówczas flagowe SUV-y serii X5/X6/X7 oraz Seria 7).*
+* **Wyraźna polaryzacja według typu sprzedawcy:** Podmioty profesjonalne (**Firma** — dealerzy, firmy leasingowe, komisy) dominują w wyższej półce cenowej z medianą **225 000 PLN** (rozstęp ćwiartkowy IQR: **150 000 – 310 000 PLN**, górny wąs do **550 000 PLN**). **Osoby prywatne** oferują głównie tańsze, starsze egzemplarze z medianą **145 000 PLN** (IQR: **110 000 – 205 000 PLN**).
 
 ---
 
 ## 📊 Wyniki i porównanie modeli:
 
 <img width="695" height="689" alt="image" src="https://github.com/user-attachments/assets/068d32e4-3066-45b4-a145-0a8961e9d347" />
+
 
 
 
