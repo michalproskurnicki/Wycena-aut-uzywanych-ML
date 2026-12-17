@@ -7,7 +7,8 @@ import shap
 from catboost import CatBoostRegressor
 from sklearn.model_selection import KFold
 from sklearn.metrics import mean_absolute_percentage_error, mean_squared_error, mean_absolute_error, r2_score
-#wczytanie danych i wstępna filtracja
+
+# wczytanie danych i wstępna filtracja
 file_path = 'C:/Users/PC/Desktop/bmw/dane_finalne.xlsx'
 df = pd.read_excel(file_path, dtype=str)
 df.columns = df.columns.str.strip()
@@ -31,7 +32,7 @@ df = df[(df['Przebieg'] > 1000) | ((df['Przebieg'] <= 1000) & mask_nowe)]
 identyfikatory_auta = ['Cena', 'Moc', 'Pojemność', 'Rocznik', 'Przebieg', 'Seria/Model']
 df = df.drop_duplicates(subset=identyfikatory_auta).reset_index(drop=True)
 
-# inżynieria cech wraz w wyciąganiem z nazw wersji sportowych
+# inżynieria cech wraz z wyciąganiem z nazw wersji sportowych
 AKTUALNY_ROK = 2026
 df['Wiek'] = AKTUALNY_ROK - df['Rocznik']
 df['Przebieg_Roczny'] = df['Przebieg'] / (df['Wiek'] + 0.5)
@@ -47,7 +48,7 @@ def parse_seria_main(val):
     match = re.match(r'^([A-Za-z]\d|\d{3}|M\d?)', val_str, re.IGNORECASE)
     return match.group(0).upper() if match else val_str.split(' ')[0]
 
-# Kolumna 1: pełne modele M (M2-M8, XM, X3M-X6M), z wykluczeniem np. "X4 M M40i" i "X5 M Sport"
+# pełne modele M (M2-M8, XM, X3M-X6M), bez np. X4 M M40i i X5 M Sport
 def parse_is_m_true(val):
     if pd.isna(val):
         return 0
@@ -55,7 +56,7 @@ def parse_is_m_true(val):
     pattern = r'(?:\bM[234568]\b|\bXM\b|\bX[3-6][\s-]?M\b(?!\s*(?:M\d{2,3}|[-–]?\s*sport|[-–]?\s*pakiet)))'
     return 1 if re.search(pattern, s, re.IGNORECASE) else 0
 
-# Kolumna 2: jakiekolwiek "M" w nazwie (pakiety, M Performance, pełne M)
+# jakiekolwiek M w nazwie (pakiety, M Performance, pełne M)
 def parse_has_any_m(val):
     if pd.isna(val):
         return 0
@@ -68,7 +69,7 @@ df['Is_M_Badge'] = df['Seria/Model'].apply(parse_has_any_m)
 df['Is_xDrive'] = df['Seria/Model'].astype(str).str.contains('xDrive', case=False).astype(int)
 df['Is_Electric_Hybrid'] = df['Typ paliwa'].astype(str).str.contains('hybryda|elektryczny', case=False).astype(int)
 
-#filtracja domenowa aby odrzucic ogloszenia będące cesją lub leasingiem
+# filtracja domenowa żeby odrzucić ogłoszenia będące cesją lub leasingiem
 def filter_bmw_market_rules(df_in):
     df_tmp = df_in.copy()
 
@@ -141,7 +142,7 @@ X = df[features_base].copy()
 y = df['Cena'].values
 y_log = np.log(y)
 
-#walidacja krzyżowa
+# walidacja krzyżowa
 kf = KFold(n_splits=5, shuffle=True, random_state=42)
 
 metrics = {
@@ -154,9 +155,11 @@ metrics = {
 oof_y_true = []
 oof_y_pred = []
 oof_is_m = []
+oof_shap_list = []
+oof_X_list = []
 
 print("==================================================")
-print("  URUCHAMIAM WALIDACJĘ KRZYŻOWĄ: CATBOOST REGRESSOR")
+print("  URUCHAMIAM WALIDACJĘ KRZYŻOWĄ: CATBOOST + OOF SHAP")
 print("==================================================")
 
 for fold, (train_idx, val_idx) in enumerate(kf.split(X, y_log), 1):
@@ -197,6 +200,11 @@ for fold, (train_idx, val_idx) in enumerate(kf.split(X, y_log), 1):
     oof_y_pred.extend(pred_val_real)
     oof_is_m.extend(X_val['Is_M_Power'].values)
 
+    # shap na każdej fałdzie walidacyjnej
+    explainer = shap.TreeExplainer(cb)
+    oof_shap_list.append(explainer.shap_values(X_val[features_final]))
+    oof_X_list.append(X_val[features_final].copy())
+
     metrics['Train_MAPE'].append(mean_absolute_percentage_error(y_tr_real, pred_tr_real))
     metrics['Val_MAPE'].append(mean_absolute_percentage_error(y_val_real, pred_val_real))
     metrics['Train_R2'].append(r2_score(y_tr_real, pred_tr_real))
@@ -212,7 +220,8 @@ avg_tr_mae = np.mean(metrics['Train_MAE'])
 avg_va_mae = np.mean(metrics['Val_MAE'])
 avg_tr_rmse = np.mean(metrics['Train_RMSE'])
 avg_va_rmse = np.mean(metrics['Val_RMSE'])
-#ewaluacja modelu
+
+# ewaluacja modelu
 print("\n--- PODSUMOWANIE CATBOOST ---")
 print(f"Średni Train MAPE: {np.mean(metrics['Train_MAPE']):.2%} | Val MAPE: {np.mean(metrics['Val_MAPE']):.2%}")
 print(f"Średni Train R2:   {np.mean(metrics['Train_R2']):.4f} | Val R2:   {np.mean(metrics['Val_R2']):.4f}")
@@ -220,9 +229,7 @@ print(f"Średni Train MAE:  {avg_tr_mae:,.2f} PLN | Val MAE:  {avg_va_mae:,.2f} 
 print(f"Średni Train RMSE: {avg_tr_rmse:,.2f} PLN | Val RMSE: {avg_va_rmse:,.2f} PLN (wzrost o {(avg_va_rmse/avg_tr_rmse - 1):.1%})")
 print(f"Stosunek RMSE/MAE: Train = {avg_tr_rmse/avg_tr_mae:.2f} | Val = {avg_va_rmse/avg_va_mae:.2f}")
 
-# ==============================================================================
-# 5. ANALIZA BŁĘDÓW WALIDACYJNYCH (OUT-OF-FOLD) + PODZIAŁ NA M-POWER
-# ==============================================================================
+# analiza błędów out-of-fold i podział na M-Power
 oof_y_true = np.array(oof_y_true)
 oof_y_pred = np.array(oof_y_pred)
 oof_is_m = np.array(oof_is_m)
@@ -240,7 +247,7 @@ for flag, nazwa in [(0, 'Standardowe BMW (Is_M_Power = 0)'), (1, 'Pełne M-Power
     seg_mape = mean_absolute_percentage_error(oof_y_true[mask], oof_y_pred[mask])
     print(f"{nazwa}: n={mask.sum()} | MAPE = {seg_mape:.2%}")
 
-# 5.1 Wykres reszt (heteroskedastyczność vs homoskedastyczność)
+# wykres reszt
 plt.figure(figsize=(10, 6))
 sns.scatterplot(x=oof_y_pred, y=residuals, alpha=0.4, edgecolor=None)
 plt.axhline(0, color='red', linestyle='--', linewidth=1.5)
@@ -252,17 +259,18 @@ plt.tight_layout()
 plt.savefig('wykres_reszt_heteroskedastycznosc.png', dpi=300)
 plt.show()
 
-#analiza shap
-explainer = shap.TreeExplainer(cb)
-shap_values = explainer.shap_values(X_val[features_final])
+# analiza shap z wszystkich 5 fałd
+all_shap = np.vstack(oof_shap_list)
+all_X = pd.concat(oof_X_list, ignore_index=True)
 
 plt.figure(figsize=(10, 8))
-shap.summary_plot(shap_values, X_val[features_final], show=False)
-plt.title('SHAP Summary Plot - Wpływ cech na wycenę BMW (log ceny)', pad=20)
+shap.summary_plot(all_shap, all_X, show=False)
+plt.title('SHAP Summary Plot (Out-of-Fold, 5-Fold CV) - Wpływ cech na wycenę BMW (log ceny)', pad=20)
 plt.tight_layout()
-plt.savefig('shap_summary_catboost.png', dpi=300, bbox_inches='tight')
+plt.savefig('shap_summary_catboost_oof.png', dpi=300, bbox_inches='tight')
 plt.show()
-#rozklad kluczowych zmiennych
+
+# rozkład kluczowych zmiennych
 fig, axes = plt.subplots(1, 3, figsize=(16, 5))
 
 zmienne_do_rozkladu = [
@@ -283,7 +291,8 @@ for ax, (col, title, color) in zip(axes, zmienne_do_rozkladu):
 plt.tight_layout()
 plt.savefig('rozklad_zmiennych_bmw.png', dpi=300)
 plt.show()
-#analizy biznesowe
+
+# analizy biznesowe
 fig, axes = plt.subplots(1, 2, figsize=(16, 6))
 
 deprecjacja = df[df['Wiek'] <= 12].groupby(['Wiek', 'Is_M_Power'])['Cena'].median().reset_index()
